@@ -1,0 +1,81 @@
+.container {
+  max-width: 600px; 
+  margin-left: auto;
+  margin-right: auto;
+  padding: 30px 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-top: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.formGroup {
+  margin-bottom: 20px; 
+}
+
+.formGroup label {
+  display: block; 
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.formGroup input,
+.formGroup textarea,
+.formGroup select {
+  width: 100%; 
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box; 
+  font-size: 1rem; 
+  font-family: inherit; 
+}
+
+
+.formGroup textarea {
+    min-height: 100px; 
+    resize: vertical; 
+}
+
+.submitButton {
+  width: 100%;
+  padding: 12px;
+  background-color: #28a745; 
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background-color: #218838;
+}
+
+.submitButton:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  color: #dc3545; 
+  margin-top: 15px;
+  text-align: center;
+}
+.fieldError {
+    color: #dc3545;
+    font-size: 0.9em;
+    margin-top: 4px;
+}
+
+.backLink {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #007bff;
+    text-decoration: none;
+}
+.backLink:hover {
+    text-decoration: underline;
+}

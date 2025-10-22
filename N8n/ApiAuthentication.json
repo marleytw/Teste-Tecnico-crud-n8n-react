@@ -1,0 +1,190 @@
+{
+  "name": "Crud_Api_Authentication",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "api/auth/login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        16
+      ],
+      "id": "a205499b-cbba-4372-b7b1-826dec0498a8",
+      "name": "Webhook",
+      "webhookId": "510fdf0d-bb70-411a-9959-dea39ace0842"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "faf7b567-68cf-4203-93fd-43e9ca191dd0",
+              "leftValue": "={{$json.body.user_name.trim().toLowerCase()}}",
+              "rightValue": "candidate",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "6d86317b-b86c-4df9-924f-73a71908ca1d",
+              "leftValue": "={{$json.body.password.trim()}}",
+              "rightValue": "secret",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        16
+      ],
+      "id": "159ebf40-39f7-45d4-a178-b581c11f32d5",
+      "name": "credential_Validation"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"type\": \"about:blank\",\n  \"title\": \"unauthorized\",\n  \"status\": 401,\n  \"detail\": \"invalid credentials\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        112
+      ],
+      "id": "2a8779f6-0795-491c-ae73-18d7d62d24db",
+      "name": "error_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"type\": \"https://example.com/probs/internal-error\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocorreu um erro interno inesperado ao processar sua solicitação.\",\n  \"instance\": \"/api/messages\",\n  \"request_id\": \"req_xyz987\"\n}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        112
+      ],
+      "id": "eca6afb5-3a83-4157-8bff-7608ae4f5973",
+      "name": "error_500"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        -64
+      ],
+      "id": "27a5c877-d9b4-4280-b65e-6026e30fbf48",
+      "name": "sucess_200"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst crypto = require('crypto');\n\nconst secretKey = 'seu-segredo-secreto';\n\n\nfunction base64UrlEncode(data) {\n  const jsonString = JSON.stringify(data);\n  const base64 = Buffer.from(jsonString).toString('base64');\n  return base64\n    .replace(/\\+/g, '-') \n    .replace(/\\//g, '_') \n    .replace(/=/g, '');  \n}\n\n\nconst header = {\n  alg: \"HS256\",\n  typ: \"JWT\"\n};\nconst user_payload = {\n  user_name: \"candidate\"\n};\nconst nowInSeconds = Math.floor(Date.now() / 1000);\nconst expiresIn = 3600; \nconst payload = {\n  ...user_payload,\n  iat: nowInSeconds,\n  exp: nowInSeconds + expiresIn\n};\n\n\nconst encodedHeader = base64UrlEncode(header);\nconst encodedPayload = base64UrlEncode(payload);\nconst dataToSign = `${encodedHeader}.${encodedPayload}`;\n\n\nconst signature = crypto\n  .createHmac('sha256', secretKey)\n  .update(dataToSign)\n  .digest('base64url');\n\n\nconst jwtToken = `${encodedHeader}.${encodedPayload}.${signature}`;\n\nreturn [{\n  json: {\n    access_token: jwtToken,\n    token_type: \"Bearer\",\n    expires_in: expiresIn\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -64
+      ],
+      "id": "9b8a852f-0312-40a1-9acb-c4b7e17dc797",
+      "name": "token_Provider",
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "credential_Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "credential_Validation": {
+      "main": [
+        [
+          {
+            "node": "token_Provider",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "token_Provider": {
+      "main": [
+        [
+          {
+            "node": "sucess_200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error_500",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1a4737ad-3650-4598-bec9-fdf732cfcd85",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7bae8a41ddf9a9de9f7c735b1740925582be89c6bd871d9cb676bb7f5b6e4796"
+  },
+  "id": "cO4dIjBfbBNWauET",
+  "tags": []
+}

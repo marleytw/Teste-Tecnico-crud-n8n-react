@@ -1,0 +1,114 @@
+{
+  "name": "DeleteWorker",
+  "nodes": [
+    {
+      "parameters": {
+        "queue": "Crud_Delete",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rabbitmqTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e1259ca6-afe4-4e7b-8d4f-a3424f9a87f6",
+      "name": "RabbitMQ Trigger",
+      "credentials": {
+        "rabbitmq": {
+          "id": "UeQtXoLSaeYk2nvO",
+          "name": "RabbitMQngrok"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const returnItems = [];\n\nfor (const item of $input.all()) {\n  try {\n    const contentString = item.json.content;\n    \n    const parsedData = JSON.parse(contentString);\n    \n    returnItems.push({\n      json: parsedData \n    });\n\n  } catch (error) {\n    if (item.json === undefined || item.json === null) {\n      item.json = {};\n    }\n    item.json.error_on_parse = error.message;\n    returnItems.push(item); \n  }\n}\n\nreturn returnItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5280986b-1f04-4996-90f9-f3fdd5863543",
+      "name": "json_Extractor"
+    },
+    {
+      "parameters": {
+        "operation": "deleteTable",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "messages",
+          "mode": "list",
+          "cachedResultName": "messages"
+        },
+        "deleteCommand": "delete",
+        "where": {
+          "values": [
+            {
+              "column": "id",
+              "value": "={{ $json.params.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        416,
+        0
+      ],
+      "id": "aa3f0ce5-ea19-4e17-9aed-0e80f76bd567",
+      "name": "delete_Rows_In_Table",
+      "credentials": {
+        "postgres": {
+          "id": "h73ymI4xZAC7Kfw8",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RabbitMQ Trigger": {
+      "main": [
+        [
+          {
+            "node": "json_Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "json_Extractor": {
+      "main": [
+        [
+          {
+            "node": "delete_Rows_In_Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1dc8a932-7396-40a6-b9c3-7fe604622ad1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7bae8a41ddf9a9de9f7c735b1740925582be89c6bd871d9cb676bb7f5b6e4796"
+  },
+  "id": "spKBLchMbYM81OLl",
+  "tags": []
+}
